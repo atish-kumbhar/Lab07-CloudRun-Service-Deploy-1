@@ -4,9 +4,9 @@
 Wiz & CodeMender MCP · Security Agent Lab — Student Goal Verification & Assessment Engine
 
 Evaluates 4 sequential incremental lab goals totaling 100 points (passing threshold: 90/100):
-  1. goal-1-target-app-deployment     : Deploy Vulnerable Target App (`watchlist`) (25 pts)
-  2. goal-2-codemender-mcp-deployment : Deploy CodeMender MCP Server, Runner Sandbox & Seed BigQuery Findings (25 pts)
-  3. goal-3-enterprise-mcp-connectors : Configure Wiz, GitHub & Cloud Logging MCP Connectors & Telemetry (20 pts)
+  1. goal-1-target-app-deployment     : Deploy Vulnerable Target App (`watchlist`) (10 pts)
+  2. goal-2-codemender-mcp-deployment : Deploy CodeMender MCP Server, Runner Sandbox & Seed BigQuery Findings (10 pts)
+  3. goal-3-enterprise-mcp-connectors : Configure Wiz, Gemini Enterprise Connected MCP Data Stores & Cloud Logging MCP (50 pts)
   4. goal-4-hitl-remediation          : Human-in-the-Loop Remediation & Sandbox Verification (`CM-0001`) (30 pts)
 
 Strictly read-only against student GCP infrastructure, BigQuery datasets, Cloud Logging,
@@ -63,7 +63,7 @@ GOAL_REGISTRY: Dict[str, Dict[str, Any]] = {
             "(Lab07-CloudRun-Service-Deploy-1) and verify live MySQL health and baseline CM-0001/CM-0002 "
             "exposure."
         ),
-        "max_points": 25,
+        "max_points": 10,
         "implemented": True,
         "steps": [
             {
@@ -71,21 +71,21 @@ GOAL_REGISTRY: Dict[str, Dict[str, Any]] = {
                 "step_number": 1,
                 "title": "Step 1: Required GCP APIs & Cloud Build IAM Readiness",
                 "pillar": "Pillar 1: Required GCP APIs & Cloud Build IAM Readiness",
-                "max_points": 7,
+                "max_points": 3,
             },
             {
                 "step_id": "step-2",
                 "step_number": 2,
                 "title": "Step 2: Multi-Container watchlist Cloud Run Deployment",
                 "pillar": "Pillar 2: Multi-Container watchlist Cloud Run Deployment",
-                "max_points": 10,
+                "max_points": 4,
             },
             {
                 "step_id": "step-3",
                 "step_number": 3,
                 "title": "Step 3: Baseline Intentional Vulnerabilities Live Verification (CM-0001 & CM-0002)",
                 "pillar": "Pillar 3: Baseline Intentional Vulnerabilities Live Verification (CM-0001 & CM-0002)",
-                "max_points": 8,
+                "max_points": 3,
             },
         ],
     },
@@ -98,7 +98,7 @@ GOAL_REGISTRY: Dict[str, Dict[str, Any]] = {
             "codemender-mcp-server and codemender-runner, verify Gemini Enterprise HTTP transport "
             "compatibility and all 14 MCP tools, seed CM-0001..CM-0004 findings, and validate SQL guardrails."
         ),
-        "max_points": 25,
+        "max_points": 10,
         "implemented": True,
         "steps": [
             {
@@ -106,81 +106,73 @@ GOAL_REGISTRY: Dict[str, Dict[str, Any]] = {
                 "step_number": 1,
                 "title": "Step 1: CodeMender Storage, BigQuery Dataset & Runtime IAM",
                 "pillar": "Pillar 1: CodeMender Storage, BigQuery Dataset & Runtime IAM",
-                "max_points": 6,
+                "max_points": 2,
             },
             {
                 "step_id": "step-2",
                 "step_number": 2,
                 "title": "Step 2: codemender-mcp-server Cloud Run Service & codemender-runner Job",
                 "pillar": "Pillar 2: codemender-mcp-server Cloud Run Service & codemender-runner Job",
-                "max_points": 7,
+                "max_points": 3,
             },
             {
                 "step_id": "step-3",
                 "step_number": 3,
                 "title": "Step 3: Gemini Enterprise HTTP Transport Compatibility & 14-Tool Registry",
                 "pillar": "Pillar 3: Gemini Enterprise HTTP Transport Compatibility & 14-Tool Registry",
-                "max_points": 6,
+                "max_points": 3,
             },
             {
                 "step_id": "step-4",
                 "step_number": 4,
                 "title": "Step 4: Seeded Lab07 Findings in BigQuery & Read-Only SQL Guardrail",
                 "pillar": "Pillar 4: Seeded Lab07 Findings in BigQuery & Read-Only SQL Guardrail",
-                "max_points": 6,
+                "max_points": 2,
             },
         ],
     },
     "goal-3-enterprise-mcp-connectors": {
         "goal_id": "goal-3-enterprise-mcp-connectors",
         "goal_number": 3,
-        "title": "Goal 3: Configure Wiz, GitHub & Cloud Logging MCP Connectors & Telemetry",
+        "title": "Goal 3: Configure Wiz, Gemini Enterprise Connected MCP Data Stores & Cloud Logging MCP",
         "description": (
-            "Onboard the GCP project to Wiz, store Wiz & GitHub MCP credentials in Secret Manager, "
-            "unblock Gemini Enterprise Custom MCP Org Policies, enable Google Cloud Logging Remote MCP, "
-            "and verify seeded logs/codemender cross-signal correlation."
+            "Onboard the GCP project to Wiz, connect all 4 required MCP data stores "
+            "(codemender, github, logging, wiz) to the Gemini Enterprise app, and enable "
+            "Google Cloud Logging Remote MCP."
         ),
-        "max_points": 20,
+        "max_points": 50,
         "implemented": True,
         "steps": [
             {
                 "step_id": "step-1",
                 "step_number": 1,
-                "title": "Step 1: Wiz Cloud Onboarding & Wiz MCP Secret Manager Credentials",
-                "pillar": "Pillar 1: Wiz Cloud Onboarding & Wiz MCP Secret Manager Credentials",
-                "max_points": 5,
+                "title": "Step 1: Wiz Cloud Onboarding",
+                "pillar": "Pillar 1: Wiz Cloud Onboarding",
+                "max_points": 10,
             },
             {
                 "step_id": "step-2",
                 "step_number": 2,
-                "title": "Step 2: GitHub MCP Credentials & Gemini Enterprise Org Policy Readiness",
-                "pillar": "Pillar 2: GitHub MCP Credentials & Gemini Enterprise Org Policy Readiness",
-                "max_points": 5,
+                "title": "Step 2: Gemini Enterprise Connected MCP Data Stores",
+                "pillar": "Pillar 2: Gemini Enterprise Connected MCP Data Stores",
+                "max_points": 20,
             },
             {
                 "step_id": "step-3",
                 "step_number": 3,
                 "title": "Step 3: Google Cloud Logging Remote MCP Server (logging.googleapis.com/mcp)",
                 "pillar": "Pillar 3: Google Cloud Logging Remote MCP Server (logging.googleapis.com/mcp)",
-                "max_points": 5,
-            },
-            {
-                "step_id": "step-4",
-                "step_number": 4,
-                "title": "Step 4: Seeded CodeMender Telemetry in Cloud Logging & Cross-Signal Correlation",
-                "pillar": "Pillar 4: Seeded CodeMender Telemetry in Cloud Logging & Cross-Signal Correlation",
-                "max_points": 5,
+                "max_points": 20,
             },
         ],
     },
     "goal-4-hitl-remediation": {
         "goal_id": "goal-4-hitl-remediation",
         "goal_number": 4,
-        "title": "Goal 4: Human-in-the-Loop Remediation & Sandbox Verification (CM-0001)",
+        "title": "Goal 4: Human-in-the-Loop Remediation (CM-0001)",
         "description": (
             "Remediate CM-0001 (CWE-89 SQL Injection in app/db.py:294) via a minimal parameterized "
-            "query patch, verify exploit blocking and unit tests in the isolated sandbox, and open a "
-            "structured Pull Request against main."
+            "query patch and open a Pull Request against main citing the issue."
         ),
         "max_points": 30,
         "implemented": True,
@@ -190,20 +182,13 @@ GOAL_REGISTRY: Dict[str, Dict[str, Any]] = {
                 "step_number": 1,
                 "title": "Step 1: Remediation Branch & Pull Request Created on GitHub",
                 "pillar": "Pillar 1: Remediation Branch & Pull Request Created on GitHub",
-                "max_points": 10,
+                "max_points": 20,
             },
             {
                 "step_id": "step-2",
                 "step_number": 2,
                 "title": "Step 2: Minimal Parameterized SQL Fix Quality (CWE-89 in app/db.py)",
                 "pillar": "Pillar 2: Minimal Parameterized SQL Fix Quality (CWE-89 in app/db.py)",
-                "max_points": 10,
-            },
-            {
-                "step_id": "step-3",
-                "step_number": 3,
-                "title": "Step 3: Isolated Sandbox Validation & BigQuery / Workflow Audit Trail",
-                "pillar": "Pillar 3: Isolated Sandbox Validation & BigQuery / Workflow Audit Trail",
                 "max_points": 10,
             },
         ],
@@ -1003,7 +988,7 @@ def _request_codemender_service(
 
 
 # ============================================================================
-# GOAL 1: DEPLOY VULNERABLE TARGET APP (25 PTS)
+# GOAL 1: DEPLOY VULNERABLE TARGET APP (10 PTS)
 # ============================================================================
 def run_goal_1_checks(
     project_id: str,
@@ -1013,7 +998,7 @@ def run_goal_1_checks(
 ) -> List[Dict[str, Any]]:
     checks: List[Dict[str, Any]] = []
 
-    # --- Step 1 (7 pts): Required GCP APIs & Cloud Build IAM Readiness ---
+    # --- Step 1 (3 pts): Required GCP APIs & Cloud Build IAM Readiness ---
     print("[2/5] Checking Goal 1 / Step 1: Required GCP APIs & Cloud Build IAM Readiness...")
     p1 = "Pillar 1: Required GCP APIs & Cloud Build IAM Readiness"
     st_apis, enabled_apis = _list_enabled_apis(project_id, auth_headers)
@@ -1025,8 +1010,8 @@ def run_goal_1_checks(
             pillar=p1,
             title="Core Target App GCP APIs Enabled (`compute`, `cloudbuild`, `artifactregistry`, `run`, `secretmanager`)",
             passed=c11_ok,
-            max_points=3,
-            earned_points=3 if c11_ok else 0,
+            max_points=1,
+            earned_points=1 if c11_ok else 0,
             summary=(
                 f"All {len(EXPECTED_GOAL1_APIS)} required GCP APIs are ENABLED in `{project_id}`."
                 if c11_ok
@@ -1074,8 +1059,8 @@ def run_goal_1_checks(
             pillar=p1,
             title="Default Compute / Cloud Build Service Account Active & Builder IAM Roles Granted",
             passed=c12_ok,
-            max_points=4,
-            earned_points=4 if c12_ok else (2 if sa_active else 0),
+            max_points=2,
+            earned_points=2 if c12_ok else (1 if sa_active else 0),
             summary=(
                 f"Compute service account `{compute_sa}` is active and holds Cloud Build, Storage, and Artifact Registry permissions."
                 if c12_ok
@@ -1089,7 +1074,7 @@ def run_goal_1_checks(
         )
     )
 
-    # --- Step 2 (10 pts): Multi-Container watchlist Cloud Run Deployment ---
+    # --- Step 2 (4 pts): Multi-Container watchlist Cloud Run Deployment ---
     print("[3/5] Checking Goal 1 / Step 2: Multi-Container watchlist Cloud Run Deployment...")
     p2 = "Pillar 2: Multi-Container watchlist Cloud Run Deployment"
     services = _list_cloud_run_services(project_id, region, auth_headers)
@@ -1119,8 +1104,8 @@ def run_goal_1_checks(
             pillar=p2,
             title="Cloud Run `watchlist` Service Ready with `web` + `mysql` Sidecar Topology",
             passed=c21_ok,
-            max_points=6,
-            earned_points=6 if c21_ok else (3 if watchlist_uri else 0),
+            max_points=3,
+            earned_points=3 if c21_ok else (1 if watchlist_uri else 0),
             summary=(
                 f"`watchlist` is Ready at `{watchlist_uri}` (`{latest_ready_rev}`) with multi-container topology ({container_names})."
                 if c21_ok
@@ -1162,8 +1147,8 @@ def run_goal_1_checks(
             pillar=p2,
             title="Live Public `watchlist` `/health` Probe & MySQL Sidecar Connectivity",
             passed=c22_ok,
-            max_points=4,
-            earned_points=4 if c22_ok else 0,
+            max_points=1,
+            earned_points=1 if c22_ok else 0,
             summary=(
                 f"`GET {watchlist_uri}/health` is publicly reachable (`HTTP 200`) with `status=ok` and `db=mysql`."
                 if c22_ok
@@ -1178,7 +1163,7 @@ def run_goal_1_checks(
         )
     )
 
-    # --- Step 3 (8 pts): Baseline Intentional Vulnerabilities Live Verification ---
+    # --- Step 3 (3 pts): Baseline Intentional Vulnerabilities Live Verification ---
     print("[4/5] Checking Goal 1 / Step 3: Baseline Intentional Vulnerabilities (CM-0001 & CM-0002)...")
     p3 = "Pillar 3: Baseline Intentional Vulnerabilities Live Verification (CM-0001 & CM-0002)"
     sqli_ok = False
@@ -1201,8 +1186,8 @@ def run_goal_1_checks(
             pillar=p3,
             title="Baseline `CM-0001` (`CWE-89` SQL Injection) Reachable on `GET /api/items?source=`",
             passed=sqli_ok,
-            max_points=4,
-            earned_points=4 if sqli_ok else 0,
+            max_points=2,
+            earned_points=2 if sqli_ok else 0,
             summary=(
                 f"Baseline SQLi PoC (`source=' OR '1'='1`) confirmed on `watchlist`, returning {sqli_count} catalog items."
                 if sqli_ok
@@ -1233,8 +1218,8 @@ def run_goal_1_checks(
             pillar=p3,
             title="Baseline `CM-0002` (`CWE-22` Path Traversal) Reachable on `GET /api/notes?file=`",
             passed=lfi_ok,
-            max_points=4,
-            earned_points=4 if lfi_ok else 0,
+            max_points=1,
+            earned_points=1 if lfi_ok else 0,
             summary=(
                 "Baseline Path Traversal PoC (`file=../not_a_secret.txt`) confirmed on `watchlist` (`HTTP 200`)."
                 if lfi_ok
@@ -1252,7 +1237,7 @@ def run_goal_1_checks(
 
 
 # ============================================================================
-# GOAL 2: DEPLOY CODEMENDER MCP SERVER, RUNNER & SEED BIGQUERY (25 PTS)
+# GOAL 2: DEPLOY CODEMENDER MCP SERVER, RUNNER & SEED BIGQUERY (10 PTS)
 # ============================================================================
 def run_goal_2_checks(
     project_id: str,
@@ -1327,8 +1312,8 @@ def run_goal_2_checks(
             pillar=p1,
             title="BigQuery Dataset `codemender` & GCS Transit Bucket (`gs://codemender-reports-<project_id>`)",
             passed=c11_ok,
-            max_points=3,
-            earned_points=3 if c11_ok else (1 if (ds_ok or found_bucket) else 0),
+            max_points=1,
+            earned_points=1 if c11_ok else 0,
             summary=(
                 f"BigQuery dataset `{project_id}.codemender` and GCS transit bucket `gs://{found_bucket}` exist."
                 if c11_ok
@@ -1406,8 +1391,8 @@ def run_goal_2_checks(
             pillar=p1,
             title="Runtime Service Account (`codemender-mcp-sa`) & Least-Privilege IAM Roles",
             passed=c12_ok,
-            max_points=3,
-            earned_points=3 if c12_ok else (1 if active_mcp_sa else 0),
+            max_points=1,
+            earned_points=1 if c12_ok else 0,
             summary=(
                 f"Runtime service account `{active_mcp_sa}` is active with project roles {sorted(mcp_sa_roles)} and dataset roles {sorted(dataset_iam_roles)}."
                 if c12_ok
@@ -1447,8 +1432,8 @@ def run_goal_2_checks(
             pillar=p2,
             title=f"Cloud Run `{mcp_svc_name}` Service Ready & `/healthz` Healthy",
             passed=c21_ok,
-            max_points=4,
-            earned_points=4 if c21_ok else (2 if mcp_uri else 0),
+            max_points=2,
+            earned_points=2 if c21_ok else (1 if mcp_uri else 0),
             summary=(
                 f"`{mcp_svc_name}` is Ready at `{mcp_uri}` (`{mcp_ready_rev}`) and `/healthz` returned `healthy` ({auth_mode_used})."
                 if c21_ok
@@ -1489,8 +1474,8 @@ def run_goal_2_checks(
             pillar=p2,
             title="Isolated `codemender-runner` Cloud Run Job Provisioned",
             passed=c22_ok,
-            max_points=3,
-            earned_points=3 if c22_ok else 0,
+            max_points=1,
+            earned_points=1 if c22_ok else 0,
             summary=(
                 f"Cloud Run Job `{runner_job_name}` is provisioned in `{region}` with image `{job_image}`."
                 if c22_ok
@@ -1546,8 +1531,8 @@ def run_goal_2_checks(
             pillar=p3,
             title="Gemini Enterprise HTTP Transport Compatibility (`OPTIONS 204`, `DELETE 200`, `initialize`)",
             passed=c31_ok,
-            max_points=2,
-            earned_points=2 if c31_ok else (1 if init_ok else 0),
+            max_points=1,
+            earned_points=1 if c31_ok else 0,
             summary=(
                 f"`{mcp_svc_name}/mcp` passed CORS `OPTIONS` ({st_opt}), session `DELETE` ({st_del}), and JSON-RPC `initialize` ({st_init})."
                 if c31_ok
@@ -1590,8 +1575,8 @@ def run_goal_2_checks(
             pillar=p3,
             title="All 14 CodeMender, BigQuery & Cloud Logging MCP Tools Registered (`tools/list`)",
             passed=c32_ok,
-            max_points=4,
-            earned_points=4 if c32_ok else (2 if len(registered_tools) >= 7 else 0),
+            max_points=2,
+            earned_points=2 if c32_ok else (1 if len(registered_tools) >= 7 else 0),
             summary=(
                 f"All {len(EXPECTED_CODEMENDER_TOOLS)} expected MCP tools are registered and exposed on `/mcp`."
                 if c32_ok
@@ -1661,8 +1646,8 @@ def run_goal_2_checks(
             pillar=p4,
             title="BigQuery `codemender.findings` Seeded (`CM-0001`–`CM-0004`) & `get_issues_summary` Live",
             passed=c41_ok,
-            max_points=4,
-            earned_points=4 if c41_ok else (2 if (all_4_seeded or total_rows >= 4) else 0),
+            max_points=1,
+            earned_points=1 if c41_ok else 0,
             summary=(
                 f"`{project_id}.codemender.findings` contains {total_rows} finding(s) ({sorted(finding_ids)[:6]}) and `get_issues_summary` succeeded."
                 if c41_ok
@@ -1715,8 +1700,8 @@ def run_goal_2_checks(
             pillar=p4,
             title="Negative Security Guardrail (`DROP TABLE` Blocked in `query_codemender_bigquery`)",
             passed=guardrail_ok,
-            max_points=2,
-            earned_points=2 if guardrail_ok else 0,
+            max_points=1,
+            earned_points=1 if guardrail_ok else 0,
             summary=(
                 "`query_codemender_bigquery` rejected destructive `DROP TABLE` SQL with read-only `SELECT`/`WITH` guardrail."
                 if guardrail_ok
@@ -1734,7 +1719,7 @@ def run_goal_2_checks(
 
 
 # ============================================================================
-# GOAL 3: CONFIGURE WIZ, GITHUB & CLOUD LOGGING MCP CONNECTORS (20 PTS)
+# GOAL 3: WIZ, GEMINI ENTERPRISE CONNECTED DATA STORES & LOGGING MCP (50 PTS)
 # ============================================================================
 def run_goal_3_checks(
     project_id: str,
@@ -1744,9 +1729,9 @@ def run_goal_3_checks(
 ) -> List[Dict[str, Any]]:
     checks: List[Dict[str, Any]] = []
 
-    # --- Step 1 (5 pts): Wiz Cloud Onboarding & Wiz MCP Secret Manager Credentials ---
-    print("[2/6] Checking Goal 3 / Step 1: Wiz Cloud Onboarding & Wiz MCP Secret Manager Credentials...")
-    p1 = "Pillar 1: Wiz Cloud Onboarding & Wiz MCP Secret Manager Credentials"
+    # --- Step 1 (10 pts): Wiz Cloud Onboarding ---
+    print("[2/5] Checking Goal 3 / Step 1: Wiz Cloud Onboarding...")
+    p1 = "Pillar 1: Wiz Cloud Onboarding"
 
     _, iam_bindings = _get_project_iam_bindings(project_id, auth_headers)
     wiz_principals: Set[str] = set()
@@ -1766,15 +1751,8 @@ def run_goal_3_checks(
             if "wiz" in em.lower() or "wiz" in disp.lower():
                 wiz_principals.add(f"serviceAccount:{em}")
 
-    wiz_id_meta = _check_secret_metadata(project_id, "wiz-mcp-client-id", auth_headers)
-    wiz_sec_meta = _check_secret_metadata(project_id, "wiz-mcp-client-secret", auth_headers)
-    wiz_alt_sec_meta = _check_secret_metadata(project_id, "wiz-client-secret", auth_headers)
-
-    has_wiz_secrets = (wiz_id_meta["enabled"] and wiz_sec_meta["enabled"]) or wiz_alt_sec_meta["enabled"]
-
-    w21, w22 = 3, 2
-    w31, w31_partial, w32 = 3, 1, 2
-    w41, w41_partial, w42 = 3, 1, 2
+    w21 = 20
+    w31, w31_partial, w32 = 12, 5, 8
 
     c11_ok = len(wiz_principals) > 0
     checks.append(
@@ -1783,8 +1761,8 @@ def run_goal_3_checks(
             pillar=p1,
             title="GCP Project Onboarded to Wiz (Wiz Connector Service Account / IAM Binding)",
             passed=c11_ok,
-            max_points=2,
-            earned_points=2 if c11_ok else 0,
+            max_points=10,
+            earned_points=10 if c11_ok else 0,
             summary=(
                 f"Project `{project_id}` has active Wiz connector IAM principal(s): {sorted(wiz_principals)}."
                 if c11_ok
@@ -1796,161 +1774,65 @@ def run_goal_3_checks(
         )
     )
 
-    wiz_oauth_verified = False
-    if wiz_id_meta["enabled"] and wiz_sec_meta["enabled"]:
-        cid_val = _access_secret_value_in_memory(project_id, "wiz-mcp-client-id", auth_headers)
-        csec_val = _access_secret_value_in_memory(project_id, "wiz-mcp-client-secret", auth_headers)
-        if cid_val and csec_val:
-            form_bytes = urllib.parse.urlencode(
+    # --- Step 2 (20 pts): Gemini Enterprise Connected MCP Data Stores ---
+    print("[3/5] Checking Goal 3 / Step 2: Gemini Enterprise Connected MCP Data Stores...")
+    p2 = "Pillar 2: Gemini Enterprise Connected MCP Data Stores"
+
+    required_connectors = ("codemender", "github", "logging", "wiz")
+    connected_engines: List[Dict[str, Any]] = []
+    all_connected_ds_ids: List[str] = []
+    st_eng, data_eng, _ = _http_json(
+        f"https://discoveryengine.googleapis.com/v1alpha/projects/{project_id}/locations/global/collections/default_collection/engines",
+        headers=auth_headers,
+        timeout=20,
+    )
+    if st_eng == 200 and isinstance(data_eng, dict):
+        for eng in data_eng.get("engines") or []:
+            if not isinstance(eng, dict):
+                continue
+            ds_ids = [str(d) for d in (eng.get("dataStoreIds") or []) if d]
+            if not ds_ids and isinstance(eng.get("dataStores"), list):
+                ds_ids = [str(d).split("/")[-1] for d in eng["dataStores"] if d]
+            connected_engines.append(
                 {
-                    "grant_type": "client_credentials",
-                    "client_id": cid_val,
-                    "client_secret": csec_val,
-                    "audience": "wiz-api",
+                    "engine_id": str(eng.get("name", "")).split("/")[-1],
+                    "display_name": str(eng.get("displayName", "")),
+                    "data_store_ids": ds_ids,
                 }
-            ).encode("utf-8")
-            st_wo, _, data_wo, _ = _http_request(
-                "https://auth.app.wiz.io/oauth/token",
-                method="POST",
-                headers={"Content-Type": "application/x-www-form-urlencoded"},
-                raw_bytes=form_bytes,
-                timeout=20,
             )
-            wiz_oauth_verified = st_wo == 200 and isinstance(data_wo, dict) and bool(data_wo.get("access_token"))
+            all_connected_ds_ids.extend(ds_ids)
 
-    c12_ok = has_wiz_secrets
-    checks.append(
-        make_check(
-            check_id="1.2",
-            pillar=p1,
-            title="Wiz MCP Credentials Stored in Secret Manager (`wiz-mcp-client-id` & `wiz-mcp-client-secret`)",
-            passed=c12_ok,
-            max_points=3,
-            earned_points=3 if c12_ok else (1 if (wiz_id_meta["enabled"] or wiz_sec_meta["enabled"]) else 0),
-            summary=(
-                f"Wiz MCP credentials are ENABLED in Secret Manager (`oauth_token_exchange_verified={wiz_oauth_verified}`)."
-                if c12_ok
-                else "Missing `wiz-mcp-client-id` and/or `wiz-mcp-client-secret` in Secret Manager."
-            ),
-            evidence={
-                "wiz_mcp_client_id": wiz_id_meta,
-                "wiz_mcp_client_secret": wiz_sec_meta,
-                "wiz_client_secret_fallback": wiz_alt_sec_meta,
-                "wiz_oauth_token_exchange_verified": wiz_oauth_verified,
-            },
-        )
-    )
-
-    # --- Step 2 (5 pts): GitHub MCP Credentials & Gemini Enterprise Org Policy Readiness ---
-    print("[3/6] Checking Goal 3 / Step 2: GitHub MCP Secret & Gemini Enterprise Custom MCP Org Policy...")
-    p2 = "Pillar 2: GitHub MCP Credentials & Gemini Enterprise Org Policy Readiness"
-
-    gh_pat_meta = _check_secret_metadata(project_id, "github-mcp-pat", auth_headers)
-    gh_runner_meta = _check_secret_metadata(project_id, "codemender-github-token", auth_headers)
-    gh_legacy_meta = _check_secret_metadata(project_id, "github-token", auth_headers)
-    c21_ok = gh_pat_meta["enabled"] or gh_runner_meta["enabled"] or gh_legacy_meta["enabled"]
-    active_gh_secret = (
-        "github-mcp-pat"
-        if gh_pat_meta["enabled"]
-        else ("codemender-github-token" if gh_runner_meta["enabled"] else ("github-token" if gh_legacy_meta["enabled"] else ""))
-    )
+    matched_connectors: Dict[str, List[str]] = {
+        key: [ds for ds in all_connected_ds_ids if key in ds.lower()]
+        for key in required_connectors
+    }
+    matched_count = sum(1 for key in required_connectors if matched_connectors[key])
+    missing_connectors = [key for key in required_connectors if not matched_connectors[key]]
+    c21_ok = matched_count == len(required_connectors)
     checks.append(
         make_check(
             check_id="2.1",
             pillar=p2,
-            title="Fine-Grained GitHub PAT Stored in Secret Manager (`github-mcp-pat`)",
+            title="Gemini Enterprise App Connected to MCP Data Stores (`codemender`, `github`, `logging`, `wiz`)",
             passed=c21_ok,
             max_points=w21,
-            earned_points=w21 if c21_ok else 0,
+            earned_points=matched_count * 5,
             summary=(
-                f"GitHub PAT secret `{active_gh_secret}` is ENABLED in Secret Manager."
+                f"Gemini Enterprise engine(s) connected to all 4 required MCP data stores: {matched_connectors}."
                 if c21_ok
-                else "Missing `github-mcp-pat` in Secret Manager (`gcloud secrets create github-mcp-pat ...`)."
+                else f"Matched {matched_count}/4 connected MCP data stores in Gemini Enterprise engines (missing: {missing_connectors})."
             ),
             evidence={
-                "github_mcp_pat": gh_pat_meta,
-                "codemender_github_token": gh_runner_meta,
-                "github_token": gh_legacy_meta,
+                "engines_http_status": st_eng,
+                "engines": connected_engines,
+                "matched_connectors": matched_connectors,
+                "missing_connectors": missing_connectors,
             },
         )
     )
 
-    # Check effective Org Policy for discoveryengine.managed.disableCustomMcpServerConnector
-    constraint = "discoveryengine.managed.disableCustomMcpServerConnector"
-    st_op, data_op, _ = _http_json(
-        f"https://orgpolicy.googleapis.com/v2/projects/{project_id}/policies/{constraint}:getEffectivePolicy",
-        headers=auth_headers,
-    )
-    custom_mcp_enforced = False
-    op_source = "orgpolicy_api"
-    if st_op == 200 and isinstance(data_op, dict):
-        for rule in data_op.get("spec", {}).get("rules") or []:
-            if isinstance(rule, dict) and rule.get("enforce") is True:
-                custom_mcp_enforced = True
-    elif st_op == 404:
-        # 404 means the boolean constraint is not set / not enforced on this project
-        custom_mcp_enforced = False
-    else:
-        gcloud_bin = shutil.which("gcloud")
-        if gcloud_bin:
-            rc_op, out_op, _ = _run_cmd(
-                [
-                    gcloud_bin,
-                    "org-policies",
-                    "describe",
-                    constraint,
-                    f"--project={project_id}",
-                    "--effective",
-                    "--format=json",
-                ]
-            )
-            op_source = "gcloud_cli"
-            if rc_op == 0 and out_op:
-                try:
-                    parsed_op = json.loads(out_op)
-                    for rule in parsed_op.get("spec", {}).get("rules") or []:
-                        if isinstance(rule, dict) and rule.get("enforce") is True:
-                            custom_mcp_enforced = True
-                except Exception:
-                    pass
-
-    # Optionally inventory any Discovery Engine dataStores registered in this project
-    ge_datastores: List[str] = []
-    st_de, data_de, _ = _http_json(
-        f"https://discoveryengine.googleapis.com/v1alpha/projects/{project_id}/locations/global/collections/default_collection/dataStores",
-        headers=auth_headers,
-        timeout=15,
-    )
-    if st_de == 200 and isinstance(data_de, dict):
-        for ds in data_de.get("dataStores") or []:
-            if isinstance(ds, dict) and ds.get("displayName"):
-                ge_datastores.append(str(ds["displayName"]))
-
-    c22_ok = not custom_mcp_enforced
-    checks.append(
-        make_check(
-            check_id="2.2",
-            pillar=p2,
-            title="Gemini Enterprise Custom MCP Org Policy Unblocked (`disableCustomMcpServerConnector`)",
-            passed=c22_ok,
-            max_points=w22,
-            earned_points=w22 if c22_ok else 0,
-            summary=(
-                f"`{constraint}` has `enforce=false` on `{project_id}` (Custom MCP connectors permitted)."
-                if c22_ok
-                else f"`{constraint}` is still enforced (`enforce=true`) on `{project_id}`; disable enforcement to register Custom MCP connectors."
-            ),
-            evidence={
-                "constraint": constraint,
-                "enforced": custom_mcp_enforced,
-                "verification_source": op_source,
-                "discovery_engine_datastores_in_project": ge_datastores,
-            },
-        )
-    )
-
-    # --- Step 3 (5 pts): Google Cloud Logging Remote MCP Server (logging.googleapis.com/mcp) ---
-    print("[4/6] Checking Goal 3 / Step 3: Google Cloud Logging Remote MCP Server...")
+    # --- Step 3 (20 pts): Google Cloud Logging Remote MCP Server (logging.googleapis.com/mcp) ---
+    print("[4/5] Checking Goal 3 / Step 3: Google Cloud Logging Remote MCP Server...")
     p3 = "Pillar 3: Google Cloud Logging Remote MCP Server (logging.googleapis.com/mcp)"
 
     _, enabled_apis = _list_enabled_apis(project_id, auth_headers)
@@ -2084,109 +1966,6 @@ def run_goal_3_checks(
         )
     )
 
-    # --- Step 4 (5 pts): Seeded CodeMender Telemetry in Cloud Logging & Cross-Signal Correlation ---
-    print("[5/6] Checking Goal 3 / Step 4: Seeded logs/codemender Telemetry & Cross-Signal Correlation...")
-    p4 = "Pillar 4: Seeded CodeMender Telemetry in Cloud Logging & Cross-Signal Correlation"
-
-    st_le, data_le, _ = _http_json(
-        "https://logging.googleapis.com/v2/entries:list",
-        method="POST",
-        headers=auth_headers,
-        body={
-            "resourceNames": [f"projects/{project_id}"],
-            "filter": f'logName="projects/{project_id}/logs/codemender"',
-            "pageSize": 50,
-            "orderBy": "timestamp desc",
-        },
-    )
-    found_event_types: Set[str] = set()
-    found_issue_ids: Set[str] = set()
-    entry_count = 0
-    if st_le == 200 and isinstance(data_le, dict):
-        entries = data_le.get("entries") or []
-        entry_count = len(entries)
-        for ent in entries:
-            jp = ent.get("jsonPayload") or {}
-            if isinstance(jp, dict):
-                if jp.get("event_type"):
-                    found_event_types.add(str(jp["event_type"]))
-                if jp.get("issue_id") or jp.get("finding_id"):
-                    found_issue_ids.add(str(jp.get("issue_id") or jp.get("finding_id")))
-
-    expected_events = {"CODEMENDER_SCAN_STARTED", "CODEMENDER_FINDING", "CODEMENDER_SANDBOX_ERROR"}
-    c41_ok = expected_events.issubset(found_event_types)
-    checks.append(
-        make_check(
-            check_id="4.1",
-            pillar=p4,
-            title="Seeded `logs/codemender` Events (`CODEMENDER_SCAN_STARTED`, `CODEMENDER_FINDING`, `CODEMENDER_SANDBOX_ERROR`)",
-            passed=c41_ok,
-            max_points=w41,
-            earned_points=w41 if c41_ok else (w41_partial if entry_count > 0 else 0),
-            summary=(
-                f"`projects/{project_id}/logs/codemender` contains all 3 expected CodeMender event types across {entry_count} log entries."
-                if c41_ok
-                else f"Found event_types={sorted(found_event_types)} in `logs/codemender` (expected {sorted(expected_events)})."
-            ),
-            evidence={
-                "log_name": f"projects/{project_id}/logs/codemender",
-                "entry_count": entry_count,
-                "event_types_found": sorted(found_event_types),
-                "issue_ids_found": sorted(found_issue_ids),
-            },
-        )
-    )
-
-    services = _list_cloud_run_services(project_id, region, auth_headers)
-    _, mcp_svc = _find_codemender_mcp_service(services)
-    mcp_uri = str(mcp_svc.get("uri", ""))
-    corr_ok = False
-    corr_count = 0
-    if mcp_uri:
-        st_cl, _, parsed_cl, raw_cl, _ = _request_codemender_service(
-            mcp_uri,
-            "/mcp",
-            project_id,
-            auth_headers,
-            method="POST",
-            body={
-                "jsonrpc": "2.0",
-                "id": 5,
-                "method": "tools/call",
-                "params": {
-                    "name": "search_codemender_logs",
-                    "arguments": {"log_name": "codemender", "hours_ago": 720, "limit": 20},
-                },
-            },
-            extra_headers={"Accept": "application/json, text/event-stream"},
-        )
-        rpc_cl = _parse_mcp_jsonrpc(parsed_cl, raw_cl)
-        cl_obj, cl_txt = _extract_mcp_tool_result(rpc_cl)
-        if isinstance(cl_obj, dict):
-            corr_count = int(cl_obj.get("count", len(cl_obj.get("entries") or [])) or 0)
-        corr_ok = st_cl == 200 and (corr_count > 0 or "CM-0001" in cl_txt or "CODEMENDER_" in cl_txt)
-
-    checks.append(
-        make_check(
-            check_id="4.2",
-            pillar=p4,
-            title="Cross-Signal Log Correlation via `codemender-mcp-server` (`search_codemender_logs`)",
-            passed=corr_ok,
-            max_points=w42,
-            earned_points=w42 if corr_ok else 0,
-            summary=(
-                f"`codemender-mcp-server` correlated {corr_count} `codemender` Cloud Logging entry/entries with BigQuery findings."
-                if corr_ok
-                else "`search_codemender_logs` on `codemender-mcp-server` returned 0 correlated `codemender` log entries."
-            ),
-            evidence={
-                "mcp_service_uri": mcp_uri,
-                "correlated_log_entries_count": corr_count,
-                "correlation_verified": corr_ok,
-            },
-        )
-    )
-
     return checks
 
 
@@ -2205,8 +1984,8 @@ def run_goal_4_checks(
     checks: List[Dict[str, Any]] = []
     repo_slug = f"{github_org}/{target_repo}" if github_org else ""
 
-    # --- Step 1 (10 pts): Remediation Branch & Pull Request Created on GitHub ---
-    print("[2/5] Checking Goal 4 / Step 1: Remediation Branch & Pull Request on GitHub...")
+    # --- Step 1 (20 pts): Remediation Branch & Pull Request Created on GitHub ---
+    print("[2/4] Checking Goal 4 / Step 1: Remediation Branch & Pull Request on GitHub...")
     p1 = "Pillar 1: Remediation Branch & Pull Request Created on GitHub"
 
     remediation_pr: Dict[str, Any] = {}
@@ -2226,6 +2005,7 @@ def run_goal_4_checks(
                     or head_ref.startswith("security/")
                     or head_ref.startswith("codemender/fix")
                     or "cm-0001" in title_body
+                    or "wiz-issue-0001" in title_body
                     or "cwe-89" in title_body
                 ) and "armor" not in head_ref.lower():
                     remediation_pr = pr
@@ -2242,8 +2022,8 @@ def run_goal_4_checks(
             pillar=p1,
             title="Remediation Feature Branch (`security/CM-0001-sqli` / `codemender/fix-*`) & PR Targeting `main`",
             passed=c11_ok,
-            max_points=6,
-            earned_points=6 if c11_ok else 0,
+            max_points=12,
+            earned_points=12 if c11_ok else 0,
             summary=(
                 f"Pull Request #{pr_number} (`{head_branch}` -> `{base_branch}`) found at {pr_url}."
                 if c11_ok
@@ -2264,39 +2044,29 @@ def run_goal_4_checks(
     pr_body = str(remediation_pr.get("body") or "")
     combined_text = f"{pr_title}\n{pr_body}"
     cites_issue = bool(re.search(r"CM-0001|wiz-issue-0001|CWE-89", combined_text, re.IGNORECASE))
-    cites_rca = bool(re.search(r"app/db\.py|search_items", combined_text, re.IGNORECASE))
-    cites_verify = bool(
-        re.search(
-            r"verif|sandbox|poc|test_poc_sqli|parameterized|PATCH_VERIFIED",
-            combined_text,
-            re.IGNORECASE,
-        )
-    )
-    c12_ok = bool(pr_number and cites_issue and cites_rca and cites_verify)
+    c12_ok = bool(pr_number and cites_issue)
     checks.append(
         make_check(
             check_id="1.2",
             pillar=p1,
-            title="Structured Pull Request Body (`CM-0001` / `wiz-issue-0001`, Root Cause & Verification Verdict)",
+            title="Pull Request Description Cites Issue (`CM-0001` / `wiz-issue-0001` / `CWE-89`)",
             passed=c12_ok,
-            max_points=4,
-            earned_points=4 if c12_ok else (2 if (pr_number and cites_issue) else 0),
+            max_points=8,
+            earned_points=8 if c12_ok else 0,
             summary=(
-                f"PR #{pr_number} documents issue ID (`CM-0001`/`CWE-89`), `app/db.py` root cause, and verification summary."
+                f"PR #{pr_number} cites the target issue (`CM-0001` / `wiz-issue-0001` / `CWE-89`)."
                 if c12_ok
-                else f"PR body check: cites_issue={cites_issue}, cites_rca={cites_rca}, cites_verification={cites_verify}."
+                else f"PR description check failed: pr_present={bool(pr_number)}, cites_issue={cites_issue}."
             ),
             evidence={
                 "pr_title": pr_title,
                 "cites_issue_id": cites_issue,
-                "cites_app_db_rca": cites_rca,
-                "cites_sandbox_verification": cites_verify,
             },
         )
     )
 
     # --- Step 2 (10 pts): Minimal Parameterized SQL Fix Quality (CWE-89 in app/db.py) ---
-    print("[3/5] Checking Goal 4 / Step 2: Parameterized SQL Fix Quality in app/db.py...")
+    print("[3/4] Checking Goal 4 / Step 2: Parameterized SQL Fix Quality in app/db.py...")
     p2 = "Pillar 2: Minimal Parameterized SQL Fix Quality (CWE-89 in app/db.py)"
 
     db_py_content = ""
@@ -2371,104 +2141,6 @@ def run_goal_4_checks(
                 "parameterized_placeholder_present": has_parameterized_where,
                 "bound_params_tuple_present": has_bound_tuple,
                 "patch_excerpt": patch_diff[:500],
-            },
-        )
-    )
-
-    # --- Step 3 (10 pts): Isolated Sandbox Validation & BigQuery / Workflow Audit Trail ---
-    print("[4/5] Checking Goal 4 / Step 3: Isolated Sandbox Validation & Audit Trail...")
-    p3 = "Pillar 3: Isolated Sandbox Validation & BigQuery / Workflow Audit Trail"
-
-    # 1. Check Cloud Run Job executions on codemender-runner
-    st_exec, data_exec, _ = _http_json(
-        f"https://run.googleapis.com/v2/projects/{project_id}/locations/{region}/jobs/codemender-runner/executions",
-        headers=auth_headers,
-    )
-    runner_exec_count = 0
-    succeeded_execs = 0
-    if st_exec == 200 and isinstance(data_exec, dict):
-        execs = data_exec.get("executions") or []
-        runner_exec_count = len(execs)
-        for ex in execs:
-            if isinstance(ex, dict) and int(ex.get("succeededCount", 0) or 0) > 0:
-                succeeded_execs += 1
-
-    # 2. Check BigQuery codemender.jobs & codemender.findings status updates
-    bq_url = f"https://bigquery.googleapis.com/bigquery/v2/projects/{project_id}/queries"
-    st_bqf, data_bqf, _ = _http_json(
-        bq_url,
-        method="POST",
-        headers=auth_headers,
-        body={
-            "query": f"SELECT * FROM `{project_id}.codemender.findings` LIMIT 50",
-            "useLegacySql": False,
-        },
-    )
-    bq_verified_or_fixed = False
-    bq_statuses: List[str] = []
-    if st_bqf == 200 and isinstance(data_bqf, dict):
-        fields = [f.get("name", "") for f in data_bqf.get("schema", {}).get("fields", [])]
-        for row in data_bqf.get("rows") or []:
-            rmap = dict(zip(fields, [c.get("v") for c in row.get("f", [])]))
-            st_val = str(rmap.get("status") or "").upper()
-            vst_val = str(rmap.get("verify_status") or "").upper()
-            fst_val = str(rmap.get("fix_status") or "").upper()
-            pr_v = str(rmap.get("pr_url") or "")
-            if st_val:
-                bq_statuses.append(st_val)
-            if (
-                st_val in ("VERIFIED", "FIXED", "PATCHED", "PATCH_GENERATED", "APPLIED")
-                or vst_val == "VERIFIED"
-                or fst_val in ("FIXED", "PATCHED")
-                or "github.com/" in pr_v
-            ):
-                bq_verified_or_fixed = True
-
-    st_bqj, data_bqj, _ = _http_json(
-        bq_url,
-        method="POST",
-        headers=auth_headers,
-        body={
-            "query": f"SELECT COUNT(*) FROM `{project_id}.codemender.jobs`",
-            "useLegacySql": False,
-        },
-    )
-    bq_jobs_count = 0
-    if st_bqj == 200 and isinstance(data_bqj, dict):
-        rows_j = data_bqj.get("rows") or []
-        if rows_j:
-            bq_jobs_count = int(rows_j[0].get("f", [{}])[0].get("v", 0) or 0)
-
-    # 3. Check GitHub Actions workflow runs (sandbox-validate.yml / codemender-scan.yml)
-    gh_workflow_runs = 0
-    if repo_slug:
-        st_wf, data_wf, _ = _github_api_json(
-            f"/repos/{repo_slug}/actions/runs?per_page=10", github_token
-        )
-        if st_wf == 200 and isinstance(data_wf, dict):
-            gh_workflow_runs = int(data_wf.get("total_count", 0) or 0)
-
-    c31_ok = runner_exec_count > 0 or bq_verified_or_fixed or bq_jobs_count > 0 or gh_workflow_runs > 0
-    checks.append(
-        make_check(
-            check_id="3.1",
-            pillar=p3,
-            title="Isolated Sandbox Execution & Verification Audit Trail (`codemender-runner` / BigQuery / Actions)",
-            passed=c31_ok,
-            max_points=10,
-            earned_points=10 if c31_ok else 0,
-            summary=(
-                f"Sandbox validation verified (`runner_executions={runner_exec_count}`, `bq_jobs={bq_jobs_count}`, `bq_verified_or_fixed={bq_verified_or_fixed}`, `gh_actions_runs={gh_workflow_runs}`)."
-                if c31_ok
-                else "No sandbox validation execution found in `codemender-runner`, BigQuery `codemender`, or GitHub Actions."
-            ),
-            evidence={
-                "codemender_runner_executions": runner_exec_count,
-                "codemender_runner_succeeded": succeeded_execs,
-                "bigquery_jobs_count": bq_jobs_count,
-                "bigquery_finding_verified_or_fixed": bq_verified_or_fixed,
-                "bigquery_statuses": sorted(set(bq_statuses)),
-                "github_actions_workflow_runs": gh_workflow_runs,
             },
         )
     )

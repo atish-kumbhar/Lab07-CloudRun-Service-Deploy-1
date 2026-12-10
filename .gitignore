@@ -25,3 +25,4 @@ terraform.rc
 # Secrets: keep real tfvars out of git, track only the examples
 *.tfvars
 !*.tfvars.example
+.assessment_state.json

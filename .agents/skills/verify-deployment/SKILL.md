@@ -49,74 +49,67 @@ Use this skill whenever a student asks to **verify their progress**, **assess/gr
 ## Goal-Based Incremental Assessment Model
 
 Students complete Lab 7 across **4 sequential Goals** (`goal-1-target-app-deployment` through `goal-4-hitl-remediation`) that together total **100 points**, weighted by student effort and technical complexity:
-- **Total Lab Score**: **100 points** across all 4 goals (`25 + 25 + 20 + 30 = 100`).
+- **Total Lab Score**: **100 points** across all 4 goals (`10 + 10 + 50 + 30 = 100`).
 - **Passing Threshold**: **90 / 100 (90%)** overall (each individual goal registers `PASS` and auto-advances at **>= 90%** of its allocated points; students may re-run any goal with `--force` to earn full credit).
 - Because later goals remediate vulnerabilities and lock down public Cloud Run ingress (`INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER` + Cloud Armor `403` blocks) that were intentionally exposed in Goal 1, **each Goal must be verified and submitted independently** as the student completes that module.
 - The Web Assessor registers each completed Goal in the student's permanent record (`student_goal_grades`, retaining the **highest valid score** per goal if re-submitted) without overwriting or invalidating previously completed goals.
 
 ### Registered Lab Goals (`--list-goals`)
 
-#### `goal-1-target-app-deployment` — **Goal 1: Deploy Vulnerable Target App (25 Points Total)**
+#### `goal-1-target-app-deployment` — **Goal 1: Deploy Vulnerable Target App (10 Points Total)**
 *(Covers Lab Modules: **Base Environment (`lab.env`)** & **Deploy Vulnerable Target App** Steps 1–3 · Baseline setup)*
 
-1. **Step 1 — Required GCP APIs & Cloud Build IAM Readiness (7 pts)**
-   - **1.1 Core GCP APIs Enabled (3 pts)**: Verifies `compute`, `cloudbuild`, `artifactregistry`, `run`, and `secretmanager` APIs are `ENABLED` in `<project_id>`.
-   - **1.2 Cloud Build Service Account & Builder IAM Roles (4 pts)**: Verifies `<project_number>-compute@developer.gserviceaccount.com` (or custom build SA) is enabled and holds build/storage/registry/logging permissions (`roles/cloudbuild.builds.builder`, `roles/storage.admin`, `roles/artifactregistry.writer`, `roles/logging.logWriter`).
-2. **Step 2 — Multi-Container `watchlist` Cloud Run Deployment (10 pts)**
-   - **2.1 `watchlist` Cloud Run Service & Multi-Container Topology (`web` + `mysql` Sidecar) (6 pts)**: Verifies Cloud Run service `watchlist` is `Ready` in `<region>` running the `web` Flask container alongside the `mysql` sidecar (`3306`) and database env configuration (`CM-0003` baseline).
-   - **2.2 Live Public `/health` Endpoint & MySQL Sidecar Connectivity (4 pts)**: Probes `GET <watchlist_url>/health` without IAM auth (verifying public exposure via `--no-invoker-iam-check` or `allUsers`) and confirms HTTP `200` with `status == "ok"` and `db == "mysql"`.
-3. **Step 3 — Baseline Intentional Vulnerabilities Live Verification (`CM-0001` & `CM-0002`) (8 pts)**
-   - **3.1 `CM-0001` (`CWE-89` SQL Injection) Reachable on `GET /api/items?source=` (4 pts)**: Confirms the baseline SQL injection PoC (`source=' OR '1'='1`) returns catalog items across sources prior to remediation.
-   - **3.2 `CM-0002` (`CWE-22` Path Traversal) Reachable on `GET /api/notes?file=` (4 pts)**: Confirms the baseline path traversal PoC (`file=../not_a_secret.txt`) reads `data/not_a_secret.txt`.
+1. **Step 1 — Required GCP APIs & Cloud Build IAM Readiness (3 pts)**
+   - **1.1 Core GCP APIs Enabled (1 pt)**: Verifies `compute`, `cloudbuild`, `artifactregistry`, `run`, and `secretmanager` APIs are `ENABLED` in `<project_id>`.
+   - **1.2 Cloud Build Service Account & Builder IAM Roles (2 pts)**: Verifies `<project_number>-compute@developer.gserviceaccount.com` (or custom build SA) is enabled and holds build/storage/registry/logging permissions (`roles/cloudbuild.builds.builder`, `roles/storage.admin`, `roles/artifactregistry.writer`, `roles/logging.logWriter`).
+2. **Step 2 — Multi-Container `watchlist` Cloud Run Deployment (4 pts)**
+   - **2.1 `watchlist` Cloud Run Service & Multi-Container Topology (`web` + `mysql` Sidecar) (3 pts)**: Verifies Cloud Run service `watchlist` is `Ready` in `<region>` running the `web` Flask container alongside the `mysql` sidecar (`3306`) and database env configuration (`CM-0003` baseline).
+   - **2.2 Live Public `/health` Endpoint & MySQL Sidecar Connectivity (1 pt)**: Probes `GET <watchlist_url>/health` without IAM auth (verifying public exposure via `--no-invoker-iam-check` or `allUsers`) and confirms HTTP `200` with `status == "ok"` and `db == "mysql"`.
+3. **Step 3 — Baseline Intentional Vulnerabilities Live Verification (`CM-0001` & `CM-0002`) (3 pts)**
+   - **3.1 `CM-0001` (`CWE-89` SQL Injection) Reachable on `GET /api/items?source=` (2 pts)**: Confirms the baseline SQL injection PoC (`source=' OR '1'='1`) returns catalog items across sources prior to remediation.
+   - **3.2 `CM-0002` (`CWE-22` Path Traversal) Reachable on `GET /api/notes?file=` (1 pt)**: Confirms the baseline path traversal PoC (`file=../not_a_secret.txt`) reads `data/not_a_secret.txt`.
 
 ---
 
-#### `goal-2-codemender-mcp-deployment` — **Goal 2: Deploy CodeMender MCP Server, Runner Sandbox & Seed BigQuery Findings (25 Points Total)**
+#### `goal-2-codemender-mcp-deployment` — **Goal 2: Deploy CodeMender MCP Server, Runner Sandbox & Seed BigQuery Findings (10 Points Total)**
 *(Covers Lab Modules: **Deploy CodeMender MCP & Runner** Steps 1–4 & **Verify All MCP Servers** Steps 5.1–5.6 · High infrastructure & MCP complexity)*
 
-1. **Step 1 — CodeMender Storage, BigQuery Dataset & Runtime IAM (6 pts)**
-   - **1.1 BigQuery Dataset `codemender` & GCS Transit Bucket `gs://codemender-reports-<project_id>` (3 pts)**: Verifies dataset `<project_id>.codemender` and the GCS transit bucket for code snapshots/SARIF exist.
-   - **1.2 Runtime Service Account (`codemender-mcp-sa`) & Least-Privilege IAM (3 pts)**: Verifies `codemender-mcp-sa@<project_id>.iam.gserviceaccount.com` (or `codemender-mcp@...`) is active and checks BigQuery data roles (`WRITER`, `OWNER`, `READER`, `roles/bigquery.dataEditor`, `roles/bigquery.dataViewer`, `roles/bigquery.admin`, `roles/bigquery.user`) across **both dataset-scoped `codemender` `access` bindings and project-level IAM bindings**, combined with project-level `roles/bigquery.jobUser` (`dataset_iam_roles` + `project_iam_roles`), Cloud Logging, Storage, and Cloud Run Job execution roles.
-2. **Step 2 — `codemender-mcp-server` Cloud Run Service & `codemender-runner` Job (7 pts)**
-   - **2.1 `codemender-mcp-server` Ready & `/healthz` Healthy (4 pts)**: Verifies Cloud Run service `codemender-mcp-server` (or `codemender-mcp`) is `Ready` and `GET /healthz` returns `status == "healthy"` bound to dataset `codemender`.
-   - **2.2 Ephemeral `codemender-runner` Cloud Run Job Deployed (3 pts)**: Verifies Cloud Run Job `codemender-runner` exists in `<region>` with a valid sandbox container image.
-3. **Step 3 — Gemini Enterprise HTTP Transport Compatibility & 14-Tool Registry (6 pts)**
-   - **3.1 `MCPCompatibilityMiddleware` (`OPTIONS 204`, `DELETE 200`, `initialize`) (2 pts)**: Executes live preflight `OPTIONS /mcp` (`204`), `DELETE /mcp` (`200`), and JSON-RPC `initialize` (`200`) checks.
-   - **3.2 All 14 CodeMender, BigQuery & Cloud Logging Tools Registered (`tools/list`) (4 pts)**: Calls JSON-RPC `tools/list` on `/mcp` and confirms all 14 expected tools (`cm_find`, `cm_validate`, `cm_fix`, `cm_apply_patch`, `cm_job_status`, `cm_list_findings`, `cm_get_finding`, `list_codemender_issues`, `get_issue_details`, `get_issues_summary`, `get_bigquery_schema`, `query_codemender_bigquery`, `get_issue_logs`, `search_codemender_logs`) are exposed.
-4. **Step 4 — Seeded `Lab07-CloudRun-Service-Deploy-1` Findings & Read-Only SQL Guardrail (6 pts)**
-   - **4.1 BigQuery `codemender.findings` Populated (`CM-0001`–`CM-0004`) & `get_issues_summary` (4 pts)**: Queries `<project_id>.codemender.findings` and invokes MCP `get_issues_summary` to confirm all 4 `Lab07` findings (`CM-0001` to `CM-0004` or live `cm_find` findings) are ingested.
-   - **4.2 Negative Security Guardrail (`DROP TABLE` Blocked in `query_codemender_bigquery`) (2 pts)**: Calls `query_codemender_bigquery` with a `DROP TABLE` statement on a non-existent probe table and confirms the server blocks non-`SELECT`/`WITH` DDL/DML before execution.
+1. **Step 1 — CodeMender Storage, BigQuery Dataset & Runtime IAM (2 pts)**
+   - **1.1 BigQuery Dataset `codemender` & GCS Transit Bucket `gs://codemender-reports-<project_id>` (1 pt)**: Verifies dataset `<project_id>.codemender` and the GCS transit bucket for code snapshots/SARIF exist.
+   - **1.2 Runtime Service Account (`codemender-mcp-sa`) & Least-Privilege IAM (1 pt)**: Verifies `codemender-mcp-sa@<project_id>.iam.gserviceaccount.com` (or `codemender-mcp@...`) is active and checks BigQuery data roles (`WRITER`, `OWNER`, `READER`, `roles/bigquery.dataEditor`, `roles/bigquery.dataViewer`, `roles/bigquery.admin`, `roles/bigquery.user`) across **both dataset-scoped `codemender` `access` bindings and project-level IAM bindings**, combined with project-level `roles/bigquery.jobUser` (`dataset_iam_roles` + `project_iam_roles`), Cloud Logging, Storage, and Cloud Run Job execution roles.
+2. **Step 2 — `codemender-mcp-server` Cloud Run Service & `codemender-runner` Job (3 pts)**
+   - **2.1 `codemender-mcp-server` Ready & `/healthz` Healthy (2 pts)**: Verifies Cloud Run service `codemender-mcp-server` (or `codemender-mcp`) is `Ready` and `GET /healthz` returns `status == "healthy"` bound to dataset `codemender`.
+   - **2.2 Ephemeral `codemender-runner` Cloud Run Job Deployed (1 pt)**: Verifies Cloud Run Job `codemender-runner` exists in `<region>` with a valid sandbox container image.
+3. **Step 3 — Gemini Enterprise HTTP Transport Compatibility & 14-Tool Registry (3 pts)**
+   - **3.1 `MCPCompatibilityMiddleware` (`OPTIONS 204`, `DELETE 200`, `initialize`) (1 pt)**: Executes live preflight `OPTIONS /mcp` (`204`), `DELETE /mcp` (`200`), and JSON-RPC `initialize` (`200`) checks.
+   - **3.2 All 14 CodeMender, BigQuery & Cloud Logging Tools Registered (`tools/list`) (2 pts)**: Calls JSON-RPC `tools/list` on `/mcp` and confirms all 14 expected tools (`cm_find`, `cm_validate`, `cm_fix`, `cm_apply_patch`, `cm_job_status`, `cm_list_findings`, `cm_get_finding`, `list_codemender_issues`, `get_issue_details`, `get_issues_summary`, `get_bigquery_schema`, `query_codemender_bigquery`, `get_issue_logs`, `search_codemender_logs`) are exposed.
+4. **Step 4 — Seeded `Lab07-CloudRun-Service-Deploy-1` Findings & Read-Only SQL Guardrail (2 pts)**
+   - **4.1 BigQuery `codemender.findings` Populated (`CM-0001`–`CM-0004`) & `get_issues_summary` (1 pt)**: Queries `<project_id>.codemender.findings` and invokes MCP `get_issues_summary` to confirm all 4 `Lab07` findings (`CM-0001` to `CM-0004` or live `cm_find` findings) are ingested.
+   - **4.2 Negative Security Guardrail (`DROP TABLE` Blocked in `query_codemender_bigquery`) (1 pt)**: Calls `query_codemender_bigquery` with a `DROP TABLE` statement on a non-existent probe table and confirms the server blocks non-`SELECT`/`WITH` DDL/DML before execution.
 
 ---
 
-#### `goal-3-enterprise-mcp-connectors` — **Goal 3: Configure Wiz, GitHub & Cloud Logging MCP Connectors & Telemetry (20 Points Total)**
-*(Covers Lab Modules: **Wiz MCP Connector**, **Configure GitHub MCP Connector**, **Configure Cloud Logging MCP Connector**, & **Part 1 Investigation Readiness** · Multi-system integration)*
+#### `goal-3-enterprise-mcp-connectors` — **Goal 3: Configure Wiz, Gemini Enterprise Connected MCP Data Stores & Cloud Logging MCP (50 Points Total)**
+*(Covers Lab Modules: **Wiz MCP Connector**, **Gemini Enterprise Connected MCP Connectors**, **Configure Cloud Logging MCP Connector**, & **Part 1 Investigation Readiness**)*
 
-1. **Step 1 — Wiz Cloud Onboarding & Wiz MCP Secret Manager Credentials (5 pts)**
-   - **1.1 GCP Project Onboarded to Wiz (Wiz Service Account / IAM Binding) (2 pts)**: Verifies Wiz cloud connector onboarding IAM bindings or service account in `<project_id>`.
-   - **1.2 Wiz MCP Credentials Stored in Secret Manager (`wiz-mcp-client-id` & `wiz-mcp-client-secret`) (3 pts, `1` partial)**: Confirms Secret Manager secrets `wiz-mcp-client-id` and `wiz-mcp-client-secret` (or `wiz-client-secret`) exist with `ENABLED` versions (and validates Wiz OAuth client credentials if accessible, without logging secret values).
-2. **Step 2 — GitHub MCP Credentials & Gemini Enterprise Org Policy Readiness (5 pts)**
-   - **2.1 Fine-Grained GitHub PAT Stored in Secret Manager (`github-mcp-pat`) (3 pts)**: Confirms `github-mcp-pat` (or `codemender-github-token` / `github-token`) is `ENABLED` in Secret Manager.
-   - **2.2 Gemini Enterprise Custom MCP Org Policy Unblocked (`disableCustomMcpServerConnector`) (2 pts)**: Confirms effective Org Policy `discoveryengine.managed.disableCustomMcpServerConnector` is not enforced on `<project_id>` (and records any active Discovery Engine Custom MCP data stores).
-3. **Step 3 — Google Cloud Logging Remote MCP Server (`https://logging.googleapis.com/mcp`) (5 pts)**
-   - **3.1 Cloud Logging API, Remote MCP Endpoint Enabled & `roles/logging.viewer` IAM (3 pts, `1` partial)**: Verifies `logging.googleapis.com` is `ENABLED`, `roles/logging.viewer` is bound, and live JSON-RPC `tools/list` against `https://logging.googleapis.com/mcp` succeeds, exposing `list_log_entries` and `list_log_names`.
-   - **3.2 Live MCP Tool Invocation Against `https://logging.googleapis.com/mcp` (2 pts)**: Executes a live read-only MCP `tools/call` (`list_log_entries`) scoped to `projects/<project_id>`.
-4. **Step 4 — Seeded CodeMender Telemetry in Cloud Logging & Cross-Signal Correlation (5 pts)**
-   - **4.1 Seeded `logs/codemender` Telemetry (`CODEMENDER_SCAN_STARTED`, `CODEMENDER_FINDING`, `CODEMENDER_SANDBOX_ERROR`) (3 pts, `1` partial)**: Queries `projects/<project_id>/logs/codemender` to confirm all 3 lab log events (`CM-0001` `CWE-89` finding, scan start, and `CM-0003` sandbox error) are present.
-   - **4.2 Cross-Signal Log Correlation via `codemender-mcp` / `codemender-mcp-server` (`search_codemender_logs`) (2 pts)**: Calls `search_codemender_logs(log_name="codemender", hours_ago=720, limit=20)` on the deployed CodeMender MCP service and verifies correlated log retrieval.
+1. **Step 1 — Wiz Cloud Onboarding (10 pts)**
+   - **1.1 GCP Project Onboarded to Wiz (Wiz Service Account / IAM Binding) (10 pts)**: Verifies Wiz cloud connector onboarding IAM bindings or service account in `<project_id>`.
+2. **Step 2 — Gemini Enterprise Connected MCP Data Stores (20 pts)**
+   - **2.1 Gemini Enterprise App Connected to Required MCP Data Stores (`codemender`, `github`, `logging`, `wiz`) (20 pts, `5 pts` each)**: Queries Discovery Engine `engines` (`global`) and verifies the Gemini Enterprise app has connected `dataStoreIds` matching `codemender`, `github`, `logging`, and `wiz`.
+3. **Step 3 — Google Cloud Logging Remote MCP Server (`https://logging.googleapis.com/mcp`) (20 pts)**
+   - **3.1 Cloud Logging API, Remote MCP Endpoint Enabled & `roles/logging.viewer` IAM (12 pts, `5` partial)**: Verifies `logging.googleapis.com` is `ENABLED`, `roles/logging.viewer` is bound, and live JSON-RPC `tools/list` against `https://logging.googleapis.com/mcp` succeeds, exposing `list_log_entries` and `list_log_names`.
+   - **3.2 Live MCP Tool Invocation Against `https://logging.googleapis.com/mcp` (8 pts)**: Executes a live read-only MCP `tools/call` (`list_log_entries`) scoped to `projects/<project_id>`.
 
 ---
 
-#### `goal-4-hitl-remediation` — **Goal 4: Human-in-the-Loop Remediation & Sandbox Verification (`CM-0001`) (30 Points Total)**
-*(Covers Lab Module: **Part 2: Human-in-the-Loop Remediation** — Remediation Sequence & Audit Trail)*
+#### `goal-4-hitl-remediation` — **Goal 4: Human-in-the-Loop Remediation (`CM-0001`) (30 Points Total)**
+*(Covers Lab Module: **Part 2: Human-in-the-Loop Remediation**)*
 
-1. **Step 1 — Remediation Branch & Pull Request Created on GitHub (10 pts)**
-   - **1.1 Remediation Branch (`security/CM-0001-*` / `codemender/fix-*`) & Pull Request Targeting `main` (6 pts)**: Verifies a Pull Request exists on `<GITHUB_ORG>/Lab07-CloudRun-Service-Deploy-1` from a dedicated feature branch into `main`.
-   - **1.2 Structured PR Description (`CM-0001` / `wiz-issue-0001`, Root Cause & Verification Verdict) (4 pts)**: Verifies the PR title/body cites `CM-0001` (or `wiz-issue-0001` / `CWE-89`), documents the `app/db.py` `search_items()` root cause, and includes sandbox verification details.
+1. **Step 1 — Remediation Branch & Pull Request Created on GitHub (20 pts)**
+   - **1.1 Remediation Branch (`security/CM-0001-*` / `codemender/fix-*`) & Pull Request Targeting `main` (12 pts)**: Verifies a Pull Request exists on `<GITHUB_ORG>/Lab07-CloudRun-Service-Deploy-1` from a dedicated feature branch into `main`.
+   - **1.2 PR Description Cites Issue (`CM-0001` / `wiz-issue-0001` / `CWE-89`) (8 pts)**: Verifies the PR title/body cites the issue (`CM-0001`, `wiz-issue-0001`, or `CWE-89`).
 2. **Step 2 — Minimal Parameterized SQL Fix Quality (`CWE-89` in `app/db.py`) (10 pts)**
    - **2.1 `app/db.py` Replaces SQL String Interpolation with Parameterized Query (`WHERE source = ?` & `(source,)`) (10 pts)**: Inspects the PR patch / head branch `app/db.py` via GitHub API to verify `f"FROM items WHERE source = '{source}'` is removed from `search_items()` and replaced with parameterized placeholder binding `_run(conn, query, (source,))` without breaking surrounding functions.
-3. **Step 3 — Isolated Sandbox Validation & BigQuery / Workflow Audit Trail (10 pts)**
-   - **3.1 Ephemeral Sandbox Execution & Verification Record (10 pts)**: Confirms sandbox validation ran via `codemender-runner` Cloud Run Job executions, BigQuery `codemender.jobs` / `codemender.findings` status update (`VERIFIED`, `FIXED`, `PATCHED`, or `pr_url`), or `sandbox-validate.yml` GitHub Actions workflow run.
 
 ---
 

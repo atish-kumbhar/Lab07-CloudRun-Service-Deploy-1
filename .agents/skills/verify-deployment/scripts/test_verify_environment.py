@@ -16,17 +16,30 @@ if str(_SCRIPTS_DIR) not in sys.path:
 import verify_environment as ve  # noqa: E402
 
 
-def _make_goal3_http_router(*, wiz_oauth_ok: bool = False):
+def _make_goal3_http_router(*, wiz_oauth_ok: bool = False, connected_data_stores=None):
     """Returns fake (_http_request, _http_json) handlers for Goal 3 checks."""
     oauth_calls = []
+    if connected_data_stores is None:
+        connected_data_stores = [
+            "wiz-connector_1_mcp_data",
+            "codemender-connector_2_mcp_data",
+            "logging-connector_3_mcp_data",
+            "github-connector_4_mcp_data",
+        ]
 
     def fake_http_json(url: str, method: str = "GET", headers=None, body=None, timeout: int = 20):
         if "/serviceAccounts" in url:
             return 200, {"accounts": []}, ""
-        if "getEffectivePolicy" in url:
-            return 404, {}, ""
-        if "dataStores" in url:
-            return 200, {"dataStores": []}, ""
+        if url.endswith("/engines"):
+            return 200, {
+                "engines": [
+                    {
+                        "name": "projects/1/locations/global/collections/default_collection/engines/sec-agent",
+                        "displayName": "Security Operations Agent",
+                        "dataStoreIds": list(connected_data_stores),
+                    }
+                ]
+            }, ""
         if "entries:list" in url:
             return 200, {
                 "entries": [
@@ -95,8 +108,8 @@ class TestGoal2DatasetScopedBigQueryIAM(unittest.TestCase):
 
         c12 = next(c for c in checks if c["check_id"] == "1.2")
         self.assertTrue(c12["passed"])
-        self.assertEqual(c12["earned_points"], 3)
-        self.assertEqual(c12["max_points"], 3)
+        self.assertEqual(c12["earned_points"], 1)
+        self.assertEqual(c12["max_points"], 1)
         self.assertTrue(c12["evidence"]["bigquery_roles_verified"])
         self.assertEqual(c12["evidence"]["dataset_iam_roles"], ["WRITER"])
         self.assertEqual(c12["evidence"]["project_iam_roles"], ["roles/bigquery.jobUser"])
@@ -189,27 +202,26 @@ class TestGoal3MandatoryWizChecks(unittest.TestCase):
              )):
             checks = ve.run_goal_3_checks("demo-proj", "us-central1", "tok", {})
 
-        self.assertEqual(oauth_calls, [], "Wiz OAuth must not be called when Wiz secrets are absent")
+        self.assertEqual(oauth_calls, [], "Wiz OAuth must not be called")
         by_id = {c["check_id"]: c for c in checks}
         self.assertEqual(by_id["1.1"]["status"], "FAIL")
         self.assertFalse(by_id["1.1"]["passed"])
-        self.assertEqual((by_id["1.1"]["earned_points"], by_id["1.1"]["max_points"]), (0, 2))
-        self.assertEqual(by_id["1.2"]["status"], "FAIL")
-        self.assertFalse(by_id["1.2"]["passed"])
-        self.assertEqual((by_id["1.2"]["earned_points"], by_id["1.2"]["max_points"]), (0, 3))
+        self.assertEqual((by_id["1.1"]["earned_points"], by_id["1.1"]["max_points"]), (0, 10))
+        self.assertNotIn("1.2", by_id)
+        self.assertEqual((by_id["2.1"]["earned_points"], by_id["2.1"]["max_points"]), (20, 20))
+        self.assertNotIn("2.2", by_id)
+        self.assertEqual((by_id["3.1"]["earned_points"], by_id["3.1"]["max_points"]), (12, 12))
+        self.assertEqual((by_id["3.2"]["earned_points"], by_id["3.2"]["max_points"]), (8, 8))
+        self.assertNotIn("4.1", by_id)
+        self.assertNotIn("4.2", by_id)
 
-        self.assertEqual((by_id["2.1"]["earned_points"], by_id["2.1"]["max_points"]), (3, 3))
-        self.assertEqual((by_id["2.2"]["earned_points"], by_id["2.2"]["max_points"]), (2, 2))
-        self.assertEqual((by_id["3.1"]["earned_points"], by_id["3.1"]["max_points"]), (3, 3))
-        self.assertEqual((by_id["3.2"]["earned_points"], by_id["3.2"]["max_points"]), (2, 2))
-        self.assertEqual((by_id["4.1"]["earned_points"], by_id["4.1"]["max_points"]), (3, 3))
-        self.assertEqual((by_id["4.2"]["earned_points"], by_id["4.2"]["max_points"]), (2, 2))
-
-        self.assertEqual(sum(c["earned_points"] for c in checks), 15)
-        self.assertEqual(sum(c["max_points"] for c in checks), 20)
+        self.assertEqual(sum(c["earned_points"] for c in checks), 40)
+        self.assertEqual(sum(c["max_points"] for c in checks), 50)
 
     def test_wiz_absent_partial_scores_use_standard_partials(self):
-        fake_json, fake_req, _ = _make_goal3_http_router()
+        fake_json, fake_req, _ = _make_goal3_http_router(
+            connected_data_stores=["codemender-connector_1", "github-connector_2"]
+        )
 
         def partial_json(url: str, method: str = "GET", headers=None, body=None, timeout: int = 20):
             if "entries:list" in url:
@@ -230,8 +242,8 @@ class TestGoal3MandatoryWizChecks(unittest.TestCase):
             checks = ve.run_goal_3_checks("demo-proj", "us-central1", "tok", {})
 
         by_id = {c["check_id"]: c for c in checks}
-        self.assertEqual((by_id["3.1"]["earned_points"], by_id["3.1"]["max_points"]), (1, 3))
-        self.assertEqual((by_id["4.1"]["earned_points"], by_id["4.1"]["max_points"]), (1, 3))
+        self.assertEqual((by_id["2.1"]["earned_points"], by_id["2.1"]["max_points"]), (10, 20))
+        self.assertEqual((by_id["3.1"]["earned_points"], by_id["3.1"]["max_points"]), (5, 12))
 
     def test_wiz_present_scores_all_4_pillars_at_5_each(self):
         fake_json, fake_req, oauth_calls = _make_goal3_http_router(wiz_oauth_ok=True)
@@ -258,20 +270,19 @@ class TestGoal3MandatoryWizChecks(unittest.TestCase):
              )):
             checks = ve.run_goal_3_checks("demo-proj", "us-central1", "tok", {})
 
-        self.assertEqual(len(oauth_calls), 1)
+        self.assertEqual(oauth_calls, [])
         by_id = {c["check_id"]: c for c in checks}
         self.assertEqual(by_id["1.1"]["status"], "PASS")
-        self.assertEqual((by_id["1.1"]["earned_points"], by_id["1.1"]["max_points"]), (2, 2))
-        self.assertEqual((by_id["1.2"]["earned_points"], by_id["1.2"]["max_points"]), (3, 3))
-        self.assertTrue(by_id["1.2"]["evidence"]["wiz_oauth_token_exchange_verified"])
-        self.assertEqual((by_id["2.1"]["earned_points"], by_id["2.1"]["max_points"]), (3, 3))
-        self.assertEqual((by_id["2.2"]["earned_points"], by_id["2.2"]["max_points"]), (2, 2))
-        self.assertEqual((by_id["3.1"]["earned_points"], by_id["3.1"]["max_points"]), (3, 3))
-        self.assertEqual((by_id["3.2"]["earned_points"], by_id["3.2"]["max_points"]), (2, 2))
-        self.assertEqual((by_id["4.1"]["earned_points"], by_id["4.1"]["max_points"]), (3, 3))
-        self.assertEqual((by_id["4.2"]["earned_points"], by_id["4.2"]["max_points"]), (2, 2))
-        self.assertEqual(sum(c["earned_points"] for c in checks), 20)
-        self.assertEqual(sum(c["max_points"] for c in checks), 20)
+        self.assertEqual((by_id["1.1"]["earned_points"], by_id["1.1"]["max_points"]), (10, 10))
+        self.assertNotIn("1.2", by_id)
+        self.assertEqual((by_id["2.1"]["earned_points"], by_id["2.1"]["max_points"]), (20, 20))
+        self.assertNotIn("2.2", by_id)
+        self.assertEqual((by_id["3.1"]["earned_points"], by_id["3.1"]["max_points"]), (12, 12))
+        self.assertEqual((by_id["3.2"]["earned_points"], by_id["3.2"]["max_points"]), (8, 8))
+        self.assertNotIn("4.1", by_id)
+        self.assertNotIn("4.2", by_id)
+        self.assertEqual(sum(c["earned_points"] for c in checks), 50)
+        self.assertEqual(sum(c["max_points"] for c in checks), 50)
 
     def test_wiz_principal_without_secrets_does_not_skip_pillar_1(self):
         fake_json, fake_req, _ = _make_goal3_http_router()
@@ -299,10 +310,10 @@ class TestGoal3MandatoryWizChecks(unittest.TestCase):
 
         by_id = {c["check_id"]: c for c in checks}
         self.assertEqual(by_id["1.1"]["status"], "PASS")
-        self.assertEqual(by_id["1.2"]["status"], "FAIL")
-        self.assertEqual((by_id["1.2"]["earned_points"], by_id["1.2"]["max_points"]), (0, 3))
-        self.assertEqual(sum(c["earned_points"] for c in checks), 17)
-        self.assertEqual(sum(c["max_points"] for c in checks), 20)
+        self.assertEqual((by_id["1.1"]["earned_points"], by_id["1.1"]["max_points"]), (10, 10))
+        self.assertNotIn("1.2", by_id)
+        self.assertEqual(sum(c["earned_points"] for c in checks), 50)
+        self.assertEqual(sum(c["max_points"] for c in checks), 50)
 
     def test_render_markdown_report_renders_skipped_badge(self):
         payload = {
